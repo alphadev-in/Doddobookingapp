@@ -1,0 +1,190 @@
+---
+// GDPR compliant Cookie Consent banner & Google Analytics (Firebase Measurement ID G-HQWFKXX7MG)
+const MEASUREMENT_ID = 'G-HQWFKXX7MG';
+---
+<!-- Google tag (gtag.js) for Firebase / Google Analytics -->
+<script is:inline define:vars={{ MEASUREMENT_ID }}>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  window.gtag = gtag;
+
+  // Set default consent state: analytics denied until explicit user consent under GDPR
+  var savedConsent = null;
+  try {
+    savedConsent = localStorage.getItem('doddo_cookie_consent');
+  } catch (e) {}
+
+  if (savedConsent === 'granted') {
+    gtag('consent', 'default', {
+      'analytics_storage': 'granted',
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied'
+    });
+  } else {
+    gtag('consent', 'default', {
+      'analytics_storage': 'denied',
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'wait_for_update': 500
+    });
+  }
+
+  gtag('js', new Date());
+  gtag('config', MEASUREMENT_ID, {
+    send_page_view: true,
+    anonymize_ip: true
+  });
+</script>
+<script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`}></script>
+
+<!-- Custom User Activity Tracker (Automated tracking for buttons, links, forms, and page navigation) -->
+<script is:inline>
+  (function () {
+    function trackEvent(name, params) {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params || {});
+      }
+    }
+
+    // Capture clicks on important elements across the entire application
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+
+      var btn = target.closest('button, a, [role="button"]');
+      if (!btn) return;
+
+      var label = (btn.innerText || btn.getAttribute('aria-label') || btn.getAttribute('title') || '').trim();
+      var href = btn.getAttribute('href') || '';
+      var id = btn.id || '';
+
+      // Ignore trivial or empty clicks
+      if (!label && !href && !id) return;
+
+      var category = 'navigation';
+      if (href.indexOf('/book') !== -1) category = 'booking';
+      else if (href.indexOf('/dashboard') !== -1) category = 'dashboard';
+      else if (btn.tagName === 'BUTTON') category = 'action';
+
+      trackEvent('user_activity', {
+        event_category: category,
+        event_label: label.slice(0, 80),
+        element_id: id,
+        target_url: href.slice(0, 100),
+        page_path: window.location.pathname
+      });
+    }, true);
+
+    // Track form submissions
+    document.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (!form) return;
+      var formId = form.id || form.getAttribute('name') || form.getAttribute('action') || 'form';
+      trackEvent('form_submission', {
+        form_id: formId,
+        page_path: window.location.pathname
+      });
+    }, true);
+  })();
+</script>
+
+<!-- GDPR Cookie & Privacy Popup Banner -->
+<aside
+  id="gdpr-cookie-banner"
+  class="fixed bottom-0 inset-x-0 z-[999] p-4 sm:p-6 transition-all duration-300 transform translate-y-full opacity-0 pointer-events-none"
+  aria-label="Privacy and Cookie Consent"
+  role="region"
+>
+  <div class="mx-auto max-w-4xl rounded-2xl bg-slate-900/95 backdrop-blur-md p-5 sm:p-6 text-white shadow-2xl ring-1 ring-white/10 md:flex md:items-center md:justify-between md:gap-8">
+    <div class="min-w-0 flex-1 space-y-1.5">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-500/20 text-brand-400 text-xs font-bold">
+          🍪
+        </span>
+        <h3 class="text-base font-semibold text-white">We value your privacy</h3>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        We use essential cookies to maintain your login session and privacy-friendly analytics (Google Firebase) to understand user activity and improve your experience. See our 
+        <a href="/privacy" class="text-brand-400 hover:text-brand-300 underline font-medium" target="_blank" rel="noopener">Privacy Policy</a>.
+      </p>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-2.5 shrink-0 md:mt-0">
+      <button
+        type="button"
+        id="gdpr-btn-decline"
+        class="min-h-10 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition"
+      >
+        Essential only
+      </button>
+      <button
+        type="button"
+        id="gdpr-btn-accept"
+        class="min-h-10 rounded-xl bg-brand-600 px-5 py-2 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-brand-600/30 hover:bg-brand-500 transition"
+      >
+        Accept all
+      </button>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    var banner = document.getElementById('gdpr-cookie-banner');
+    if (!banner) return;
+
+    var acceptBtn = document.getElementById('gdpr-btn-accept');
+    var declineBtn = document.getElementById('gdpr-btn-decline');
+
+    function showBanner() {
+      banner.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+      banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+    }
+
+    function hideBanner() {
+      banner.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+      banner.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+    }
+
+    var consent = null;
+    try {
+      consent = localStorage.getItem('doddo_cookie_consent');
+    } catch (e) {}
+
+    // Show popup if user hasn't made a decision yet
+    if (!consent) {
+      setTimeout(showBanner, 600);
+    }
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', function () {
+        try {
+          localStorage.setItem('doddo_cookie_consent', 'granted');
+        } catch (e) {}
+        if (typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', {
+            'analytics_storage': 'granted'
+          });
+          window.gtag('event', 'cookie_consent_granted', { method: 'banner' });
+        }
+        hideBanner();
+      });
+    }
+
+    if (declineBtn) {
+      declineBtn.addEventListener('click', function () {
+        try {
+          localStorage.setItem('doddo_cookie_consent', 'denied');
+        } catch (e) {}
+        if (typeof window.gtag === 'function') {
+          window.gtag('consent', 'update', {
+            'analytics_storage': 'denied'
+          });
+          window.gtag('event', 'cookie_consent_denied', { method: 'banner' });
+        }
+        hideBanner();
+      });
+    }
+  })();
+</script>
