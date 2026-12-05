@@ -1,9 +1,9 @@
 // Central email sender using IONOS SMTP (nodemailer) with styled responsive HTML templates.
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 
-let _transporter: nodemailer.Transporter | null = null;
+let _transporter: Transporter | null = null;
 
-export function getTransporter(): nodemailer.Transporter | null {
+export function getTransporter(): Transporter | null {
   const host = process.env.SMTP_HOST || 'smtp.ionos.co.uk';
   const port = Number(process.env.SMTP_PORT || 587);
   const user = process.env.SMTP_USER || 'support@doddo.co.uk';

@@ -53,7 +53,7 @@ const publicStaff = staff.map((s) => ({ id: s.id, name: s.name, role: s.role, co
               <dd class="mt-1 flex flex-col">
                 {business.phone && <a class="inline-flex min-h-11 items-center text-brand-700 hover:underline" href={`tel:${business.phone.replace(/\s/g, '')}`}>{business.phone}</a>}
                 {business.email && <a class="inline-flex min-h-11 items-center break-all text-brand-700 hover:underline" href={`mailto:${business.email}`}>{business.email}</a>}
-                {business.website && <a class="inline-flex min-h-11 items-center break-all text-brand-700 hover:underline" href={business.website} target="_blank" rel="noopener nofollow">{business.website.replace(/^https?:\/\//, '')} ↗</a>}
+                {business.website && /^https?:\/\//i.test(business.website) && <a class="inline-flex min-h-11 items-center break-all text-brand-700 hover:underline" href={business.website} target="_blank" rel="noopener nofollow">{business.website.replace(/^https?:\/\//, '')} ↗</a>}
               </dd>
             </div>
           </dl>

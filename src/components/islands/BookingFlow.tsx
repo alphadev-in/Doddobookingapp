@@ -21,6 +21,8 @@ export default function BookingFlow({ business, services, staff, todayKey }: Pro
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [client, setClient] = useState({ name: '', email: '', phone: '', notes: '' });
+  const [hp, setHp] = useState('');
+  const startedAt = useRef(Date.now());
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -104,7 +106,7 @@ export default function BookingFlow({ business, services, staff, todayKey }: Pro
         }
       }
       const created = await api<Confirmed>('/api/bookings', {
-        body: { businessSlug: business.slug, serviceIds, staffId: slot!.staffId, startAt: slot!.startAt, client: { name: client.name, email: client.email, phone: client.phone }, notes: client.notes, paymentIntentId },
+        body: { businessSlug: business.slug, serviceIds, staffId: slot!.staffId, startAt: slot!.startAt, client: { name: client.name, email: client.email, phone: client.phone }, notes: client.notes, paymentIntentId, _hp: hp, _startedAt: startedAt.current },
       });
       setConfirmed(created);
     } catch (e: any) {

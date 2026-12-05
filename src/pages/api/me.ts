@@ -3,6 +3,7 @@ import { getBusinessByOwner, getUser, saveUser } from '../../lib/repo';
 import { json, readJson, withErrors } from '../../lib/http';
 import { BookingError } from '../../lib/booking';
 import { isAdminEmail, sessionUser } from '../../lib/session';
+import { enforceRateLimit } from '../../lib/rate-limit';
 
 export const prerender = false;
 
@@ -18,6 +19,7 @@ export const GET: APIRoute = withErrors(async ({ request }) => {
 
 /** Choose a role once (at sign-up). Existing business owners keep their role. */
 export const POST: APIRoute = withErrors(async ({ request }) => {
+  await enforceRateLimit(request, 'auth', 15, 60_000);
   const u = await sessionUser(request);
   if (!u) throw new BookingError('FORBIDDEN', 'Please sign in', 401);
   const existing = await getUser(u.uid);
