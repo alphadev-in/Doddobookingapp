@@ -1,7 +1,8 @@
 // 24-hour reminder job. Called by an external scheduler (Cloud Scheduler, Vercel Cron, GitHub Actions)
 // hitting GET /api/cron/reminders with Authorization: Bearer $CRON_SECRET, roughly every 15 minutes.
-import { getBusinessById, listAppointmentsStartingBetween, updateAppointment } from './repo';
+import { addNotification, getBusinessById, listAppointmentsStartingBetween, updateAppointment } from './repo';
 import { notifyClient } from './notifications';
+import { sendPush } from './push';
 import { timeInTz } from './time';
 
 const HOUR = 3_600_000;
@@ -18,7 +19,14 @@ export async function sendReminders(now = Date.now()) {
     const biz = businesses.get(a.businessId);
     if (!biz || !biz.notifications.reminder24h) continue;
     try {
-      await notifyClient('reminder24h', biz, a, a.title, `${new Intl.DateTimeFormat('en-GB', { timeZone: biz.timezone, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(a.startAt))} ${timeInTz(a.startAt, biz.timezone)}`);
+      const when = `${new Intl.DateTimeFormat('en-GB', { timeZone: biz.timezone, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(a.startAt))} ${timeInTz(a.startAt, biz.timezone)}`;
+      await notifyClient('reminder24h', biz, a, a.title, when);
+      if (a.clientEmail) {
+        const customerEmail = a.clientEmail.toLowerCase();
+        const url = `/booking/${a.id}?t=${a.manageToken}`;
+        await addNotification({ customerEmail, title: `Reminder: ${biz.name}`, body: `${a.title} · ${when}`, href: url }).catch(() => {});
+        await sendPush({ customerEmail }, { title: `Reminder: ${a.title}`, body: `Tomorrow at ${biz.name} · ${when}`, url }).catch(() => {});
+      }
       await updateAppointment(a.id, { reminderSentAt: new Date().toISOString() });
       sent++;
     } catch (e) {

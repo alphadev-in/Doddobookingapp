@@ -218,14 +218,14 @@ export async function createBlock(input: { businessId: string; staffId: string |
 }
 
 /** Reschedule keeping duration and staff (or re-assign if staffId is 'any'). Transactional. */
-export async function reschedule(appt: Appointment, newStartAt: string, enforceNotice: boolean): Promise<Appointment> {
+export async function reschedule(appt: Appointment, newStartAt: string, enforceNotice: boolean, origin: 'client' | 'dashboard' = 'dashboard'): Promise<Appointment> {
   const business = await getBusinessById(appt.businessId);
   if (!business) throw new BookingError('NOT_FOUND', 'Business not found', 404);
   const durationMin = Math.round((Date.parse(appt.endAt) - Date.parse(appt.startAt)) / MIN);
   const db = (await import('./firebase-admin')).adminDb();
   const staffList = await listStaff(business.id);
   const ref = db.collection('appointments').doc(appt.id);
-  return db.runTransaction(async (tx) => {
+  const updated = await db.runTransaction(async (tx) => {
     const q = await tx.get(db.collection('appointments').where('businessId', '==', business.id));
     const appts = q.docs.map((d) => d.data() as Appointment);
     const staff = pickStaff({
@@ -233,11 +233,18 @@ export async function reschedule(appt: Appointment, newStartAt: string, enforceN
       durationMin, bufferMin: appt.bufferMin, excludeId: appt.id, enforceNotice, ignoreHours: !enforceNotice,
     });
     if (!staff) throw new BookingError('CONFLICT', 'That time is not available', 409);
-    const next = { ...appt, staffId: appt.kind === 'block' ? appt.staffId : staff.id, startAt: newStartAt,
-      endAt: new Date(Date.parse(newStartAt) + durationMin * MIN).toISOString(), updatedAt: new Date().toISOString() };
+    const next: Appointment = { ...appt, staffId: appt.kind === 'block' ? appt.staffId : staff.id, startAt: newStartAt,
+      endAt: new Date(Date.parse(newStartAt) + durationMin * MIN).toISOString(), reminderSentAt: null, updatedAt: new Date().toISOString() };
     tx.set(ref, next);
     return next;
   });
+  if (appt.kind === 'booking' && updated.status === 'confirmed') {
+    await notifyParties(business, updated, 'rescheduled', {
+      notifyBusiness: origin === 'client',
+      notifyCustomer: origin === 'dashboard',
+    });
+  }
+  return updated;
 }
 
 
@@ -260,35 +267,46 @@ function conflictMessage(business: Business, staff: Staff[], appts: Appointment[
   return `${name} is not available at ${hhmm(startAt)}. Check their working hours or the buffer before the previous booking.`;
 }
 
-/** In-app notifications for the business owner and the customer (email-matched). */
-async function notifyParties(business: Business, appt: Appointment, event: 'booked' | 'cancelled' | 'cancelled_by_client') {
+/** In-app notifications + background Web Push for the business owner and the customer (email-matched). */
+async function notifyParties(
+  business: Business,
+  appt: Appointment,
+  event: 'booked' | 'cancelled' | 'cancelled_by_client' | 'rescheduled',
+  opts: { notifyBusiness?: boolean; notifyCustomer?: boolean } = {},
+) {
   const when = timeLabel(business, appt.startAt);
   const who = appt.clientName || 'A client';
   const copy = {
     booked: { biz: `New booking: ${who}`, cust: `Booking confirmed at ${business.name}`, body: `${appt.title} · ${when}` },
     cancelled: { biz: `Booking cancelled: ${who}`, cust: `Your booking at ${business.name} was cancelled`, body: `${appt.title} · ${when}` },
     cancelled_by_client: { biz: `${who} cancelled`, cust: `You cancelled at ${business.name}`, body: `${appt.title} · ${when}` },
+    rescheduled: { biz: `${who} moved their booking`, cust: `Your booking at ${business.name} was moved`, body: `${appt.title} · ${when}` },
   }[event];
-  await addNotification({ businessId: business.id, title: copy.biz, body: copy.body, href: '/dashboard/calendar' });
-  await sendPush({ businessId: business.id }, { title: copy.biz, body: copy.body, url: '/dashboard/calendar' }).catch(() => {});
-  
-  // If a new booking is placed, notify the business owner via beautiful email
-  if (event === 'booked' && business.email) {
-    const bizStaff = (await listStaff(business.id)).find((s) => s.id === appt.staffId);
-    const email = businessNewBookingEmail({
-      business,
-      appt,
-      timeLabel: when,
-      staffName: bizStaff?.name,
-    });
-    await sendEmail({
-      to: business.email,
-      subject: email.subject,
-      html: email.html,
-    }).catch((err) => console.error('[email:biz-booking-alert-failed]', err));
+  const toBusiness = opts.notifyBusiness !== false;
+  const toCustomer = opts.notifyCustomer !== false;
+
+  if (toBusiness) {
+    await addNotification({ businessId: business.id, title: copy.biz, body: copy.body, href: '/dashboard/calendar' });
+    await sendPush({ businessId: business.id }, { title: copy.biz, body: copy.body, url: '/dashboard/calendar' }).catch(() => {});
+
+    // If a new booking is placed, notify the business owner via beautiful email
+    if (event === 'booked' && business.email) {
+      const bizStaff = (await listStaff(business.id)).find((s) => s.id === appt.staffId);
+      const email = businessNewBookingEmail({
+        business,
+        appt,
+        timeLabel: when,
+        staffName: bizStaff?.name,
+      });
+      await sendEmail({
+        to: business.email,
+        subject: email.subject,
+        html: email.html,
+      }).catch((err) => console.error('[email:biz-booking-alert-failed]', err));
+    }
   }
 
-  if (appt.clientEmail) {
+  if (toCustomer && appt.clientEmail) {
     const customerEmail = appt.clientEmail.toLowerCase();
     const url = `/booking/${appt.id}?t=${appt.manageToken}`;
     await addNotification({ customerEmail, title: copy.cust, body: copy.body, href: url });

@@ -3,6 +3,7 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import StatCard from '../../components/astro/StatCard.astro';
 import EmptyState from '../../components/astro/EmptyState.astro';
 import CopyLink from '../../components/islands/CopyLink';
+import PushToggle from '../../components/islands/PushToggle';
 import { loadOwnerBusiness } from '../../lib/page-auth';
 import { listAppointments, listClients } from '../../lib/repo';
 import { dateKeyInTz, timeInTz, formatMoney, formatDateTime } from '../../lib/time';
@@ -36,6 +37,10 @@ const bookingPath = `/book/${business.slug}`;
       <StatCard label="Expected revenue" value={formatMoney(todayRevenue, business.currency)} hint="Today, excl. cancellations" />
       <StatCard label="No-shows (30 days)" value={noShows} tone={noShows > 0 ? 'warn' : 'default'} />
       <StatCard label="Open slots today" value={today.length ? 'See calendar' : 'Free day'} hint="Based on hours & bookings" />
+    </section>
+
+    <section class="md:hidden" aria-label="Phone notifications">
+      <PushToggle compact client:load />
     </section>
 
     <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200" aria-labelledby="share">

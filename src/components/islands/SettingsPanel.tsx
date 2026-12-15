@@ -1,6 +1,7 @@
 // Settings tabs: profile & booking link, hours & policy, payments status, notification toggles and templates.
 import { useState } from 'react';
 import { api } from './api';
+import PushToggle from './PushToggle';
 import { defaultHours } from '../../lib/defaults';
 import type { Business, WeekHours } from '../../lib/types';
 
@@ -259,24 +260,27 @@ function NotificationsTab({ b, input, busy, onSave }: { b: Business; input: stri
     { key: 'cancellation', label: 'Cancellation notice', hint: 'Sent when a booking is cancelled.' },
   ] as const;
   return (
-    <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); onSave({ notifications: n, templates: t }); }}>
-      <h2 className="text-lg font-semibold">Automated messages</h2>
-      {rows.map((r) => (
-        <fieldset key={r.key} className="space-y-2 rounded-xl border border-slate-200 p-4">
-          <legend className="sr-only">{r.label}</legend>
-          <label className="flex items-center justify-between gap-3 text-sm font-semibold">
-            {r.label}
-            <input type="checkbox" role="switch" className="h-6 w-11" checked={n[r.key]} onChange={(e) => setN({ ...n, [r.key]: e.target.checked })} aria-label={`Enable ${r.label}`} />
-          </label>
-          <p className="text-xs text-slate-500">{r.hint}</p>
-          <label className="block text-sm">Template
-            <textarea rows={2} className={input} value={t[r.key]} onChange={(e) => setT({ ...t, [r.key]: e.target.value })} />
-          </label>
-        </fieldset>
-      ))}
-      <p className="text-xs text-slate-500">Placeholders: {'{{name}}'}, {'{{service}}'}, {'{{business}}'}, {'{{time}}'}</p>
-      <button disabled={busy} className="min-h-11 rounded-lg bg-brand-600 px-5 font-semibold text-white disabled:opacity-60">Save notifications</button>
-    </form>
+    <div className="space-y-5">
+      <PushToggle />
+      <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); onSave({ notifications: n, templates: t }); }}>
+        <h2 className="text-lg font-semibold">Automated messages</h2>
+        {rows.map((r) => (
+          <fieldset key={r.key} className="space-y-2 rounded-xl border border-slate-200 p-4">
+            <legend className="sr-only">{r.label}</legend>
+            <label className="flex items-center justify-between gap-3 text-sm font-semibold">
+              {r.label}
+              <input type="checkbox" role="switch" className="h-6 w-11" checked={n[r.key]} onChange={(e) => setN({ ...n, [r.key]: e.target.checked })} aria-label={`Enable ${r.label}`} />
+            </label>
+            <p className="text-xs text-slate-500">{r.hint}</p>
+            <label className="block text-sm">Template
+              <textarea rows={2} className={input} value={t[r.key]} onChange={(e) => setT({ ...t, [r.key]: e.target.value })} />
+            </label>
+          </fieldset>
+        ))}
+        <p className="text-xs text-slate-500">Placeholders: {'{{name}}'}, {'{{service}}'}, {'{{business}}'}, {'{{time}}'}</p>
+        <button disabled={busy} className="min-h-11 rounded-lg bg-brand-600 px-5 font-semibold text-white disabled:opacity-60">Save notifications</button>
+      </form>
+    </div>
   );
 }
 

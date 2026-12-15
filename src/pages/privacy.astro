@@ -17,6 +17,7 @@ export const prerender = true;
     <li>Business details: name, opening hours, services, team members and policies.</li>
     <li>Booking details: client name, email, phone, appointment times and notes.</li>
     <li>Payment information is handled by Stripe. We do not store full card numbers.</li>
+    <li>Phone notification preferences and push subscription details (a device endpoint and encryption keys) if you turn on alerts. This is only used to deliver the alerts you enable and can be turned off at any time in Notifications.</li>
     <li>Technical data needed to run the service, such as session cookies that keep you signed in.</li>
   </ul>
 
@@ -32,7 +33,7 @@ export const prerender = true;
   <p>For client records entered by a business, the business is usually the data controller and we act as its processor. For business accounts and our own marketing, we are the controller.</p>
 
   <h2>5. Sharing</h2>
-  <p>We share data only with service providers we need to run Doddo: Google Firebase and Google Cloud (hosting, database, sign-in), Stripe (payments), and email and SMS providers that send messages on a business's behalf.</p>
+  <p>We share data only with service providers we need to run Doddo: Google Firebase and Google Cloud (hosting, database, sign-in), Stripe (payments), email and SMS providers that send messages on a business's behalf, and browser push services (such as Apple, Google or Mozilla) that deliver phone notifications you have opted in to.</p>
 
   <h2>6. Retention</h2>
   <p>We keep account and booking data while the account is active and for a reasonable period afterwards to meet legal obligations. Businesses can delete client records and appointments at any time.</p>

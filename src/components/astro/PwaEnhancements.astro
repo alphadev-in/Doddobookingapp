@@ -1,0 +1,194 @@
+---
+// Lightweight, zero-hydration PWA layer: service worker registration, install prompt,
+// offline indicator, update/network feedback and in-app toast for background push messages.
+---
+<div id="pwa-offline" class="pwa-offline" role="status" hidden>
+  <span aria-hidden="true">●</span> You're offline — showing the last saved screen
+</div>
+
+<div id="pwa-install" class="pwa-install" role="region" aria-label="Install Doddo app" hidden>
+  <img src="/icon-192.png" alt="" width="44" height="44" class="h-11 w-11 shrink-0 rounded-xl shadow-sm" />
+  <div class="min-w-0 flex-1">
+    <p class="text-sm font-bold text-slate-900">Install Doddo</p>
+    <p class="text-xs leading-snug text-slate-600">Full-screen app with background booking alerts.</p>
+  </div>
+  <button type="button" data-pwa-install class="min-h-10 shrink-0 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm">Install</button>
+  <button type="button" data-pwa-dismiss class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Not now">✕</button>
+</div>
+
+<div id="pwa-ios-sheet" class="pwa-sheet" role="dialog" aria-modal="true" aria-labelledby="pwa-ios-title" hidden>
+  <button type="button" data-pwa-ios-close class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" aria-label="Close install instructions"></button>
+  <div class="pwa-sheet-panel">
+    <span class="mx-auto mb-3 block h-1.5 w-10 rounded-full bg-slate-200" aria-hidden="true"></span>
+    <div class="flex items-center gap-3">
+      <img src="/icon-192.png" alt="" width="48" height="48" class="h-12 w-12 rounded-2xl shadow-sm" />
+      <div>
+        <h2 id="pwa-ios-title" class="text-lg font-bold">Add Doddo to your Home Screen</h2>
+        <p class="text-sm text-slate-600">Install in 3 taps for full-screen use and alerts.</p>
+      </div>
+    </div>
+    <ol class="mt-5 space-y-3 text-sm text-slate-700">
+      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">1</span><span>Tap the <strong>Share</strong> button <span aria-hidden="true">⎋</span> in Safari's toolbar.</span></li>
+      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">2</span><span>Scroll down and tap <strong>Add to Home Screen</strong>.</span></li>
+      <li class="flex gap-3"><span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">3</span><span>Tap <strong>Add</strong>, then open Doddo from your Home Screen and turn on alerts.</span></li>
+    </ol>
+    <button type="button" data-pwa-ios-close class="mt-6 min-h-12 w-full rounded-xl bg-brand-600 font-semibold text-white">Got it</button>
+  </div>
+</div>
+
+<div id="pwa-toasts" class="pwa-toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script is:inline>
+  (function () {
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (standalone) document.documentElement.classList.add('pwa-standalone');
+    var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isMobile = isIOS || /Android/i.test(navigator.userAgent) || window.matchMedia('(pointer: coarse)').matches;
+    var installEl = document.getElementById('pwa-install');
+    var iosSheet = document.getElementById('pwa-ios-sheet');
+    var offlineEl = document.getElementById('pwa-offline');
+    var toastHost = document.getElementById('pwa-toasts');
+    var deferredPrompt = null;
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('doddo_install_dismissed') === '1'; } catch (e) {}
+
+    function showInstall() {
+      if (!installEl || standalone || dismissed) return;
+      if (/^\/(login|signup|onboarding)/.test(location.pathname)) return;
+      if (/^\/dashboard/.test(location.pathname)) installEl.classList.add('is-dashboard');
+      installEl.hidden = false;
+      requestAnimationFrame(function () { installEl.classList.add('is-open'); });
+    }
+    function hideInstall() {
+      if (!installEl) return;
+      installEl.classList.remove('is-open');
+      setTimeout(function () { installEl.hidden = true; }, 220);
+    }
+    function openIosSheet() {
+      if (!iosSheet) return;
+      iosSheet.hidden = false;
+      requestAnimationFrame(function () { iosSheet.classList.add('is-open'); });
+    }
+    function closeIosSheet() {
+      if (!iosSheet) return;
+      iosSheet.classList.remove('is-open');
+      setTimeout(function () { iosSheet.hidden = true; }, 200);
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      // Small delay so the banner doesn't fight first paint.
+      setTimeout(showInstall, 1800);
+    });
+    window.addEventListener('appinstalled', function () {
+      hideInstall();
+      deferredPrompt = null;
+      showToast({ title: 'Doddo installed', body: 'Open it from your Home Screen any time.', url: location.pathname }, 4000);
+    });
+    if (isIOS && !standalone && !dismissed) setTimeout(showInstall, 2200);
+    if (isMobile && !standalone && !dismissed && !isIOS && !('BeforeInstallPromptEvent' in window)) {
+      // Some browsers (e.g. Firefox) don't fire beforeinstallprompt; the menu sheet still offers install help.
+      setTimeout(showInstall, 2600);
+    }
+
+    document.addEventListener('click', function (e) {
+      var t = e.target instanceof Element ? e.target : null;
+      if (!t) return;
+      if (t.closest('[data-pwa-install]')) {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () { deferredPrompt = null; hideInstall(); });
+        } else if (isIOS) {
+          hideInstall();
+          openIosSheet();
+        } else {
+          hideInstall();
+          showToast({ title: 'Install Doddo', body: 'Open your browser menu and choose "Install app" or "Add to Home Screen".', url: null }, 5500);
+        }
+        return;
+      }
+      if (t.closest('[data-install-app]')) {
+        e.preventDefault();
+        if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function () { deferredPrompt = null; hideInstall(); }); }
+        else if (isIOS) openIosSheet();
+        else showToast({ title: 'Install Doddo', body: 'Open your browser menu and choose "Install app" or "Add to Home Screen".', url: null }, 5500);
+        return;
+      }
+      if (t.closest('[data-pwa-dismiss]')) {
+        dismissed = true;
+        try { localStorage.setItem('doddo_install_dismissed', '1'); } catch (err) {}
+        hideInstall();
+        return;
+      }
+      if (t.closest('[data-pwa-ios-close]')) { closeIosSheet(); return; }
+      // Subtle haptic tap on primary bottom nav for Android devices.
+      var navTap = t.closest('nav[aria-label="Primary"] a, nav[aria-label="Primary"] button');
+      if (navTap && 'vibrate' in navigator) { try { navigator.vibrate(8); } catch (err) {} }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeIosSheet(); });
+
+    function updateOnline() {
+      if (!offlineEl) return;
+      offlineEl.hidden = navigator.onLine !== false;
+    }
+    window.addEventListener('online', updateOnline);
+    window.addEventListener('offline', updateOnline);
+    updateOnline();
+
+    function showToast(data, duration) {
+      if (!toastHost) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pwa-toast';
+      btn.innerHTML = '<img src="/icon-192.png" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-xl" /><span class="min-w-0 flex-1 text-left"><span class="block truncate text-sm font-bold text-slate-900"></span><span class="block text-xs leading-snug text-slate-600"></span></span>';
+      btn.querySelectorAll('span')[0].textContent = data.title || 'Doddo';
+      btn.querySelectorAll('span')[1].textContent = data.body || '';
+      btn.addEventListener('click', function () {
+        btn.remove();
+        if (data.url) location.href = data.url;
+      });
+      toastHost.appendChild(btn);
+      while (toastHost.children.length > 3) toastHost.firstElementChild.remove();
+      requestAnimationFrame(function () { btn.classList.add('is-open'); });
+      setTimeout(function () {
+        btn.classList.remove('is-open');
+        setTimeout(function () { btn.remove(); }, 240);
+      }, duration || 6500);
+    }
+
+    if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').then(function (reg) {
+          // If an updated worker is waiting, activate it on the next natural navigation.
+          reg.addEventListener('updatefound', function () {
+            var worker = reg.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', function () {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                worker.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+        }).catch(function () {});
+      });
+      navigator.serviceWorker.addEventListener('message', function (event) {
+        var msg = event.data || {};
+        if (msg.type === 'push' && msg.payload) {
+          showToast(msg.payload);
+          window.dispatchEvent(new CustomEvent('doddo:push', { detail: msg.payload }));
+        }
+      });
+    }
+
+    window.DoddoPWA = {
+      showToast: showToast,
+      isStandalone: standalone,
+      openInstall: function () {
+        if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function () { deferredPrompt = null; hideInstall(); }); }
+        else if (isIOS) openIosSheet();
+        else showToast({ title: 'Install Doddo', body: 'Open your browser menu and choose "Install app" or "Add to Home Screen".', url: null }, 5500);
+      },
+    };
+  })();
+</script>

@@ -54,3 +54,26 @@ export function related(countryCode: string, citySlug: string, serviceSlug: stri
   const cities = c.cities.filter((x) => slugify(x) !== citySlug).slice(0, 6);
   return { services, cities };
 }
+
+/** City + service FAQs, also emitted as FAQPage structured data for rich results. */
+export function localFaqs(cityName: string, service: Service, countryName: string) {
+  const plural = service.plural;
+  return [
+    {
+      q: `How much does booking software for ${plural} in ${cityName} cost?`,
+      a: `Doddo is £5 a month with no contract. Every plan includes your online booking page, team calendar, client records, deposits and reminders for ${cityName}, ${countryName}.`,
+    },
+    {
+      q: `Can clients book ${service.name.toLowerCase()} appointments online in ${cityName}?`,
+      a: `Yes. Share your Doddo booking link on Google, Instagram or your website. Clients in ${cityName} choose a service, a team member and a free time 24/7 without back-and-forth messages.`,
+    },
+    {
+      q: `Will I be notified when someone books?`,
+      a: `Yes. You get in-app alerts, email and background phone notifications when a booking comes in or changes. Clients can also receive confirmations and 24-hour reminders by email or SMS.`,
+    },
+    {
+      q: `Does Doddo work like an app on my phone?`,
+      a: `Yes. Install Doddo from your mobile browser — or add it to your Home Screen on iPhone — to use it full-screen with a mobile calendar view and background notifications.`,
+    },
+  ];
+}

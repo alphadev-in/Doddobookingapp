@@ -1,49 +1,66 @@
 {
-  "name": "Doddo",
+  "id": "/",
+  "name": "Doddo — Booking, Calendar & Clients",
   "short_name": "Doddo",
-  "description": "Online booking, calendar and deposits for appointment businesses.",
+  "description": "Online booking, a multi-staff calendar, client CRM, deposits and instant phone alerts for appointment businesses.",
+  "lang": "en-GB",
+  "dir": "ltr",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#f8fafc",
-  "theme_color": "#4f46e5",
+  "theme_color": "#1D4ED8",
+  "categories": ["business", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/logo.png",
-      "sizes": "540x540",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo.png",
-      "sizes": "540x540",
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "shortcuts": [
     {
-      "name": "Calendar",
+      "name": "Today's calendar",
+      "short_name": "Calendar",
+      "description": "See today's appointments",
       "url": "/dashboard/calendar",
-      "icons": [
-        {
-          "src": "/logo.png",
-          "sizes": "540x540",
-          "type": "image/png"
-        }
-      ]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "New appointment",
+      "short_name": "New booking",
+      "description": "Add a walk-in or phone booking",
+      "url": "/dashboard/calendar?new=1",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Notifications",
+      "short_name": "Alerts",
+      "description": "New bookings and changes",
       "url": "/notifications",
-      "icons": [
-        {
-          "src": "/logo.png",
-          "sizes": "540x540",
-          "type": "image/png"
-        }
-      ]
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

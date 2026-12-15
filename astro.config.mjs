@@ -15,8 +15,8 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      // Only public, indexable pages. Dashboard, auth, booking and manage pages are excluded.
-      filter: (page) => !/\/(dashboard|onboarding|login|booking|book|api)(\/|$)/.test(new URL(page).pathname),
+      // Only public, indexable pages. Private app pages, auth and per-booking manage pages are excluded.
+      filter: (page) => !/\/(dashboard|onboarding|account|notifications|admin|login|booking|book|api)(\/|$)/.test(new URL(page).pathname),
     }),
   ],
   vite: {

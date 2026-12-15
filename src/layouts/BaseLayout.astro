@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import CookieConsent from '../components/astro/CookieConsent.astro';
+import PwaEnhancements from '../components/astro/PwaEnhancements.astro';
 
 interface Props {
   title: string;
@@ -14,38 +15,47 @@ interface Props {
 const SITE_NAME = 'Doddo';
 const {
   title,
-  description = 'Doddo: online booking, a multi-staff calendar, client CRM and deposits that cut no-shows for salons, barbers and studios.',
+  description = 'Doddo: online booking, a multi-staff calendar, client CRM, deposits and background booking alerts for salons, barbers and studios.',
   noindex = false,
   canonical,
-  ogImage = '/og-image.svg',
+  ogImage = '/og-image.png',
   jsonLd,
 } = Astro.props;
 
+const origin = (Astro.site ?? Astro.url.origin).toString().replace(/\/$/, '');
 const pageUrl = new URL(canonical ?? Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
 const imageUrl = new URL(ogImage, Astro.site ?? Astro.url.origin).toString();
 const fullTitle = title.includes(SITE_NAME) ? title : `${title} · ${SITE_NAME}`;
-const ldBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const pageBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const hasWebsiteSchema = pageBlocks.some((block) => block && block['@type'] === 'WebSite');
+const ldBlocks = hasWebsiteSchema ? pageBlocks : [...pageBlocks, {
+  '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${origin}/`, inLanguage: 'en-GB',
+  description,
+}];
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#1D4ED8" />
     <meta name="color-scheme" content="light" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={pageUrl} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="application-name" content={SITE_NAME} />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Doddo" />
+    <meta name="msapplication-TileColor" content="#1D4ED8" />
+    <meta name="msapplication-TileImage" content="/icon-192.png" />
     <meta name="format-detection" content="telephone=yes" />
-    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
     <!-- Open Graph / social -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -53,22 +63,25 @@ const ldBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:description" content={description} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:alt" content="Doddo booking and calendar" />
+    <meta property="og:image:type" content={ogImage.endsWith('.svg') ? 'image/svg+xml' : 'image/png'} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Doddo — online booking, calendar and deposits" />
     <meta property="og:locale" content="en_GB" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content="Doddo — online booking, calendar and deposits" />
     {ldBlocks.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
     <slot name="head" />
   </head>
   <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow-lg">Skip to content</a>
     <slot />
+    <PwaEnhancements />
     <CookieConsent />
     <script is:inline>
-      // Service worker for the app shell (see public/sw.js). Skipped on localhost dev.
-      if ('serviceWorker' in navigator && location.hostname !== 'localhost') { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
       // Scroll reveal for .reveal elements (no-op when reduced motion is requested via CSS).
       (function () {
         var els = document.querySelectorAll('.reveal');

@@ -7,9 +7,11 @@ export const prerender = true;
 
 const features = [
   { title: 'Online booking link', body: 'Clients book 24/7 from one link you can share on Instagram, Google and your website.', icon: 'M4 4h16v16H4zM4 9h16M9 14h2m2 0h2' },
-  { title: 'Multi-staff calendar', body: 'Day and week views with a column per team member. Walk-ins, blocks and reschedules in a tap.', icon: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4' },
-  { title: 'Automated reminders', body: 'Confirmations, 24-hour reminders and cancellation notices by email and SMS.', icon: 'M12 22a2 2 0 002-2h-4a2 2 0 002 2zM18 16v-5a6 6 0 10-12 0v5l-2 2h16z' },
+  { title: 'Multi-staff calendar', body: 'Day, week and mobile agenda views with a column per team member. Walk-ins, blocks and reschedules in a tap.', icon: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4' },
+  { title: 'Alerts in the background', body: 'Get a phone notification the moment a booking comes in or changes — even when the app is closed.', icon: 'M12 22a2 2 0 002-2h-4a2 2 0 002 2zM18 16v-5a6 6 0 10-12 0v5l-2 2h16z' },
+  { title: 'Automated reminders', body: 'Confirmations, 24-hour reminders and cancellation notices by email and SMS to cut no-shows.', icon: 'M4 6h16v12H4zM4 7l8 6 8-6' },
   { title: 'Deposits & no-show protection', body: 'Take a deposit per service and set a cancellation window you control.', icon: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6' },
+  { title: 'Works like a phone app', body: 'Install Doddo on iPhone or Android for full-screen use, a mobile agenda view and quick access.', icon: 'M7 2h10a2 2 0 012 2v16a2 2 0 01-2 2H7a2 2 0 01-2-2V4a2 2 0 012-2zm5 17h.01' },
 ];
 const steps = [
   { n: '1', title: 'Set up in minutes', body: 'Add your hours, services and team. Your booking link is ready straight away.' },
@@ -21,11 +23,13 @@ const faqs = [
   { q: 'How do deposits work?', a: 'Set a deposit per service as a percentage or fixed amount. Clients pay it when they book, and you choose whether late cancellations keep it.' },
   { q: 'Can several team members share one calendar?', a: 'Yes. Each team member has their own colour, hours and services, and the calendar shows everyone side by side.' },
   { q: 'Is my client data safe?', a: 'Client data is private to your business and stored securely. Team notes are visible only to your team.' },
+  { q: 'Will I get notified when someone books?', a: 'Yes. You receive instant in-app notifications and background phone alerts, plus an email, as soon as a booking is made or changed.' },
 ];
 const siteUrl = 'https://doddo.co.uk/';
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Doddo', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: siteUrl,
-    description: 'Online booking, a multi-staff calendar, client CRM and deposit protection for appointment businesses.',
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Doddo', applicationCategory: 'BusinessApplication', operatingSystem: 'Web, iOS, Android', url: siteUrl,
+    description: 'Online booking, a multi-staff calendar, client CRM, deposit protection and background phone notifications for appointment businesses.',
+    featureList: ['Online booking page', 'Multi-staff calendar', 'Client CRM', 'Deposits', 'Email and SMS reminders', 'Background push notifications', 'Installable mobile app'],
     offers: { '@type': 'Offer', name: 'Doddo', price: '5.00', priceCurrency: 'GBP' } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'Organization', name: 'Doddo', legalName: 'Aelius Venture Limited', url: siteUrl, logo: 'https://doddo.co.uk/favicon.svg' },
@@ -57,7 +61,7 @@ const jsonLd = [
             Fill your calendar. <span class="bg-gradient-to-r from-brand-600 to-violet-600 bg-clip-text text-transparent">Protect your time.</span>
           </h1>
           <p class="anim-fade-up mt-5 max-w-xl text-lg leading-relaxed text-slate-600" style="animation-delay:.12s">
-            Online booking, a shared team calendar and deposits that cut no-shows. Everything you need to run appointments, in one app.
+            Online booking, a shared team calendar, deposits and phone alerts that cut no-shows. Everything you need to run appointments, in one app.
           </p>
           <div class="anim-fade-up mt-8 flex flex-col gap-3 sm:flex-row" style="animation-delay:.2s">
             <a href="/signup" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-600/30 hover:-translate-y-0.5 hover:bg-brand-700">Set up my business</a>
@@ -97,7 +101,7 @@ const jsonLd = [
     <!-- Trust strip -->
     <section class="border-y border-slate-200 bg-white py-6" aria-label="Highlights">
       <ul class="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 text-center md:grid-cols-4">
-        {[['24/7', 'online booking'], ['0', 'phone tag'], ['Deposit', 'per service'], ['SMS & email', 'reminders']].map(([a, b]) => (
+        {[['24/7', 'online booking'], ['0', 'phone tag'], ['Deposit', 'per service'], ['Push alerts', 'in the background']].map(([a, b]) => (
           <li class="reveal"><p class="text-xl font-bold text-slate-900">{a}</p><p class="text-sm text-slate-500">{b}</p></li>
         ))}
       </ul>

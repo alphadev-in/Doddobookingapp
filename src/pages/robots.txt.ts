@@ -8,8 +8,13 @@ export const GET: APIRoute = ({ site }) => {
   const body = [
     'User-agent: *',
     'Allow: /',
+    'Allow: /book/',
     'Disallow: /dashboard',
     'Disallow: /onboarding',
+    'Disallow: /account',
+    'Disallow: /notifications',
+    'Disallow: /admin',
+    'Disallow: /login',
     'Disallow: /booking/',
     'Disallow: /api/',
     '',

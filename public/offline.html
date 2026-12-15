@@ -1,3 +1,32 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · Doddo</title>
-<style>body{font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#0f172a;display:grid;place-items:center;min-height:100dvh;margin:0;padding:24px;text-align:center}h1{font-size:22px;margin:0 0 8px}p{color:#475569;margin:0 0 20px}button{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:#4f46e5;color:#fff;font-weight:600;font-size:16px}</style>
-</head><body><main><h1>You're offline</h1><p>Doddo needs a connection to show live bookings. Check your signal and try again.</p><button onclick="location.reload()">Try again</button></main></body></html>
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1D4ED8">
+  <title>Offline · Doddo</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Commissioner", Inter, system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; display: grid; place-items: center; min-height: 100dvh; margin: 0; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); text-align: center; -webkit-tap-highlight-color: transparent; }
+    main { max-width: 340px; }
+    .logo { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, #1D4ED8, #1e40af); color: #fff; font-size: 34px; font-weight: 800; margin-bottom: 22px; box-shadow: 0 12px 28px rgba(29, 78, 216, .28); }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    p { color: #475569; margin: 0 0 22px; line-height: 1.55; }
+    button { min-height: 48px; padding: 0 22px; border-radius: 14px; border: 0; background: #1D4ED8; color: #fff; font-weight: 700; font-size: 16px; width: 100%; cursor: pointer; }
+    button:active { transform: scale(.98); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="logo" aria-hidden="true">D</div>
+    <h1>You're offline</h1>
+    <p>Doddo needs a connection to show live bookings and send changes. Check your signal — this page will reconnect automatically when you're back online.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </main>
+  <script>
+    window.addEventListener('online', function () { location.reload(); });
+  </script>
+</body>
+</html>

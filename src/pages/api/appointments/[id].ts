@@ -19,7 +19,7 @@ export const GET: APIRoute = withErrors(async ({ request, params }) => json(awai
 export const PATCH: APIRoute = withErrors(async ({ request, params }) => {
   let appt = await ownedAppointment(request, params.id!);
   const body = await readJson<any>(request);
-  if (body.startAt && body.startAt !== appt.startAt) appt = await reschedule(appt, String(body.startAt), false);
+  if (body.startAt && body.startAt !== appt.startAt) appt = await reschedule(appt, String(body.startAt), false, 'dashboard');
   if (body.status && body.status !== appt.status) {
     const status = String(body.status);
     if (!['confirmed', 'completed', 'cancelled', 'no_show'].includes(status)) throw new BookingError('VALIDATION', 'Invalid status');

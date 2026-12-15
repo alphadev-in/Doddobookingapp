@@ -45,7 +45,7 @@ export const PATCH: APIRoute = withErrors(async ({ params, request }) => {
   }
   if (body.action === 'reschedule') {
     if (appt.status !== 'confirmed') throw new BookingError('VALIDATION', 'This booking cannot be rescheduled');
-    const updated = await reschedule(appt, String(body.startAt ?? ''), true);
+    const updated = await reschedule(appt, String(body.startAt ?? ''), true, 'client');
     return json({ ok: true, startAt: updated.startAt, endAt: updated.endAt, business: business.slug });
   }
   throw new BookingError('VALIDATION', 'Unknown action');
