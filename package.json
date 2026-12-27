@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro check && astro build",
-    "build:only": "astro build",
+    "dev": "DOTENV_CONFIG_PATH=\"${DODDO_ENV:-$HOME/.config/doddo/doddo.env}\" astro dev",
+    "build": "DOTENV_CONFIG_PATH=\"${DODDO_ENV:-$HOME/.config/doddo/doddo.env}\" astro check && DOTENV_CONFIG_PATH=\"${DODDO_ENV:-$HOME/.config/doddo/doddo.env}\" astro build",
+    "build:only": "DOTENV_CONFIG_PATH=\"${DODDO_ENV:-$HOME/.config/doddo/doddo.env}\" astro build",
     "start": "node ./dist/server/entry.mjs",
     "typecheck": "astro check"
   },

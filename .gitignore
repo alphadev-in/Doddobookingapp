@@ -4,3 +4,9 @@ dist/
 .env
 data/
 *.log
+
+# Local secrets live OUTSIDE the project: ~/.config/doddo/doddo.env (override with DODDO_ENV)
+.env
+.env.*
+!.env.example
+*.env
